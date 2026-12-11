@@ -1,0 +1,86 @@
+{
+  "prettier.spaceBeforeFunctionParen": 0,
+  "prettier.singleQuote": true,
+  "workbench.colorTheme": "Halcyon",
+  "explorer.confirmDelete": false,
+  "workbench.iconTheme": "material-icon-theme",
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "explorer.confirmDragAndDrop": false,
+  "settingsSync.ignoredExtensions": ["eamodio.gitlens"],
+  "npm.packageManager": "yarn",
+  "commentAnchors.tags.list": [
+    {
+      "tag": "ANCHOR",
+      "iconColor": "default",
+      "highlightColor": "#A8C023",
+      "scope": "file"
+    },
+    {
+      "tag": "TODO",
+      "iconColor": "blue",
+      "highlightColor": "#3ea8ff",
+      "scope": "workspace"
+    },
+    {
+      "tag": "FIXME",
+      "iconColor": "red",
+      "highlightColor": "#F44336",
+      "scope": "workspace"
+    },
+    {
+      "tag": "STUB",
+      "iconColor": "purple",
+      "highlightColor": "#BA68C8",
+      "scope": "file"
+    },
+    {
+      "tag": "NOTE",
+      "iconColor": "orange",
+      "highlightColor": "#FFB300",
+      "scope": "file"
+    },
+    {
+      "tag": "SECTION",
+      "iconColor": "blurple",
+      "highlightColor": "#896afc",
+      "scope": "workspace",
+      "behavior": "region"
+    },
+    {
+      "tag": "LINK",
+      "iconColor": "#2ecc71",
+      "highlightColor": "#2ecc71",
+      "scope": "workspace",
+      "behavior": "link"
+    }
+  ],
+  "explorer.autoRevealExclude": {
+    "**/node_modules": false
+  },
+  "search.exclude": {
+    "**/node_modules": false
+  },
+  "markdown.extension.completion.respectVscodeSearchExclude": false,
+  "editor.inlineSuggest.showToolbar": "always",
+  "editor.inlineSuggest.enabled": false,
+  "editor.formatOnSave": true,
+  "eslint.enable": false,
+  "window.zoomLevel": 1,
+  "workbench.editor.splitInGroupLayout": "vertical",
+  "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+  "gitlens.hovers.currentLine.over": "line",
+  "RadonIDE.panelLocation": "tab",
+  "accessibility.signals.lineHasError": {
+    "sound": "off"
+  },
+  "redhat.telemetry.enabled": false,
+  "back-n-forth.iconStyle": "chevron",
+  "window.commandCenter": true,
+  "claudeCode.preferredLocation": "sidebar",
+  "workbench.activityBar.orientation": "vertical",
+  "claudeCode.selectedModel": "default",
+  "workbench.editor.enablePreview": false,
+  "window.autoDetectColorScheme": false,
+  "workbench.agentsWindowButton.enabled": false,
+  "gitlens.graph.details.location": "auto"
+}

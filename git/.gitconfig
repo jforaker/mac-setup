@@ -1,0 +1,16 @@
+[user]
+	name = jake foraker
+	email = jakeforaker83@gmail.com
+[github]
+	user = jforaker
+[alias]
+	st = status
+	cm = commit -m
+	ci = commit
+	br = branch
+[core]
+	editor = vim
+[init]
+	defaultBranch = main
+[include]
+	path = ~/.gitconfig.local

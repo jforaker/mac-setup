@@ -1,0 +1,8 @@
+{
+  "name": "dotfiles",
+  "private": true,
+  "packageManager": "yarn@4.18.1",
+  "scripts": {
+    "helper": "bash ./scripts/helper.sh"
+  }
+}

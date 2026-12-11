@@ -1,0 +1,16 @@
+[
+    {
+        "key": "shift+cmd+l",
+        "command": "extension.insertLogStatement",
+        "when": "editorTextFocus"
+    },
+    {
+        "key": "shift+cmd+l",
+        "command": "-extension.insertLogStatement",
+        "when": "editorTextFocus"
+    },
+    {
+        "key": "cmd+i",
+        "command": "composerMode.agent"
+    }
+]
