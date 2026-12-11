@@ -37,13 +37,12 @@ placeholder_status() {
   fi
 }
 
-printf '\n%bDOTFILES · local project helper%b\n%s\n' "$bold" "$reset" "$rule"
+printf '\n%bmac-setup · local project helper%b\n%s\n' "$bold" "$reset" "$rule"
 
 printf '\n%bBootstrap a new Mac%b\n' "$bold" "$reset"
 command_line './bootstrap.sh' 'Install CLT, Homebrew, the Brewfile, Node, Yarn 4, and dotfile symlinks.'
 printf '  Safe to re-run. Files already in %s are backed up, then replaced with symlinks.\n' "\$HOME"
-printf '  One-liner from a fresh Mac:\n'
-printf '  git clone https://github.com/jforaker/dotfiles.git ~/dotfiles && cd ~/dotfiles && ./bootstrap.sh\n'
+printf '  On a fresh Mac, clone this repository and run ./bootstrap.sh from the checkout.\n'
 
 printf '\n%bRefresh the Brewfile%b\n' "$bold" "$reset"
 command_line 'brew bundle dump --force' 'Overwrite Brewfile with the packages installed on this Mac.'

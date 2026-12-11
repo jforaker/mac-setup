@@ -1,12 +1,10 @@
-# dotfiles
+# mac-setup
 
 Developer setup for Jake Foraker's Macs. One `./bootstrap.sh` installs the dev toolchain (Homebrew packages, editors, Node, Ruby, Java, Android SDK) and links shell, Git, editor and terminal config. Personal apps (browsers, music, chat, notes) are installed by hand and are not part of this repo. It does not clone app repos.
 
 ## Set up a new Mac
 
-```bash
-git clone https://github.com/jforaker/dotfiles.git ~/dotfiles && cd ~/dotfiles && ./bootstrap.sh
-```
+Clone this repository into a directory of your choice, then run `./bootstrap.sh` from the checkout.
 
 `bootstrap.sh` is safe to re-run. It:
 

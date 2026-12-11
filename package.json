@@ -1,5 +1,5 @@
 {
-  "name": "dotfiles",
+  "name": "mac-setup",
   "private": true,
   "packageManager": "yarn@4.18.1",
   "scripts": {

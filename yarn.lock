@@ -5,8 +5,8 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"dotfiles@workspace:.":
+"mac-setup@workspace:.":
   version: 0.0.0-use.local
-  resolution: "dotfiles@workspace:."
+  resolution: "mac-setup@workspace:."
   languageName: unknown
   linkType: soft

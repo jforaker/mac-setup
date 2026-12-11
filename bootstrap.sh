@@ -14,7 +14,7 @@ readonly bold='\033[1m'
 readonly reset='\033[0m'
 readonly rule='──────────────────────────────────────────────────────────────'
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
 SUMMARY=()
 
 info() { printf '%b==>%b %s\n' "$cyan" "$reset" "$*"; }
@@ -116,7 +116,7 @@ install_brew_bundle() {
   local tap taps=()
   while IFS= read -r tap; do
     taps+=("$tap")
-  done < <(sed -nE 's/^tap "([^"]+)".*/\1/p' "${DOTFILES_DIR}/Brewfile")
+  done < <(sed -nE 's/^tap "([^"]+)".*/\1/p' "${REPO_DIR}/Brewfile")
   if [[ "${#taps[@]}" -gt 0 ]] && brew trust --help >/dev/null 2>&1; then
     info "Trusting Brewfile taps: ${taps[*]}"
     brew trust --tap "${taps[@]}"
@@ -125,8 +125,8 @@ install_brew_bundle() {
   if ! mas account >/dev/null 2>&1 && command -v mas >/dev/null 2>&1; then
     warn "If App Store installs (Xcode) fail, sign in to the App Store and re-run."
   fi
-  info "Applying ${DOTFILES_DIR}/Brewfile"
-  brew bundle --file="${DOTFILES_DIR}/Brewfile"
+  info "Applying ${REPO_DIR}/Brewfile"
+  brew bundle --file="${REPO_DIR}/Brewfile"
   ok "Brew bundle finished"
   record "Brew bundle   applied"
 }
@@ -207,7 +207,7 @@ setup_node() {
   record "Yarn          ${yarn_version} via Corepack"
 }
 
-# Node versions pinned by projects in ~/dev (.nvmrc). LTS stays the default.
+# Node versions pinned by project .nvmrc files. LTS stays the default.
 readonly NODE_VERSIONS_PINNED=(24.22.3)
 # Ruby: the global default, plus versions pinned by projects' .ruby-version.
 readonly RUBY_VERSION_GLOBAL="3.3.7"
@@ -286,10 +286,10 @@ setup_android_sdk() {
 configure_iterm2() {
   step "iTerm2"
   # iTerm2 reads com.googlecode.iterm2.plist from this folder at launch.
-  defaults write com.googlecode.iterm2 PrefsCustomFolder -string "${DOTFILES_DIR}/iterm2"
+  defaults write com.googlecode.iterm2 PrefsCustomFolder -string "${REPO_DIR}/iterm2"
   defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
-  ok "iTerm2 loads prefs from ${DOTFILES_DIR}/iterm2 (restart iTerm2 to apply)"
-  record "iTerm2        prefs from ${DOTFILES_DIR}/iterm2"
+  ok "iTerm2 loads prefs from ${REPO_DIR}/iterm2 (restart iTerm2 to apply)"
+  record "iTerm2        prefs from ${REPO_DIR}/iterm2"
 }
 
 install_npm_globals() {
@@ -347,13 +347,13 @@ install_local_overrides() {
   step "Local overrides"
   write_local_if_missing "${HOME}/.zshrc.local" <<'EOF'
 # Machine-specific shell settings and secrets.
-# This file stays on this Mac. The dotfiles repo ignores *.local files.
+# This file stays on this Mac. The mac-setup repo ignores *.local files.
 # Put tokens, API keys, and host-only PATH tweaks here.
 EOF
 
   write_local_if_missing "${HOME}/.gitconfig.local" <<'EOF'
 # Machine-specific Git settings and secrets.
-# This file stays on this Mac and is not part of the dotfiles repo.
+# This file stays on this Mac and is not part of the mac-setup repo.
 # Put signing keys, tokens, and credential helpers here. Do not commit them.
 #
 # [user]
@@ -425,24 +425,24 @@ link_file() {
 
 link_dotfiles() {
   step "Symlinks"
-  link_file "${DOTFILES_DIR}/zsh/.zshrc" "${HOME}/.zshrc"
-  link_file "${DOTFILES_DIR}/git/.gitconfig" "${HOME}/.gitconfig"
+  link_file "${REPO_DIR}/zsh/.zshrc" "${HOME}/.zshrc"
+  link_file "${REPO_DIR}/git/.gitconfig" "${HOME}/.gitconfig"
 
   local cursor_dir="${HOME}/Library/Application Support/Cursor/User"
-  link_file "${DOTFILES_DIR}/cursor/settings.json" "${cursor_dir}/settings.json"
-  link_file "${DOTFILES_DIR}/cursor/keybindings.json" "${cursor_dir}/keybindings.json"
+  link_file "${REPO_DIR}/cursor/settings.json" "${cursor_dir}/settings.json"
+  link_file "${REPO_DIR}/cursor/keybindings.json" "${cursor_dir}/keybindings.json"
 
-  link_file "${DOTFILES_DIR}/claude/CLAUDE.md" "${HOME}/.claude/CLAUDE.md"
+  link_file "${REPO_DIR}/claude/CLAUDE.md" "${HOME}/.claude/CLAUDE.md"
 
   # Keep ~/.ssh private; ssh rejects keys and config others can write. Keys are copied by hand.
   mkdir -p "${HOME}/.ssh"
   chmod 700 "${HOME}/.ssh"
-  link_file "${DOTFILES_DIR}/ssh/config" "${HOME}/.ssh/config"
+  link_file "${REPO_DIR}/ssh/config" "${HOME}/.ssh/config"
 }
 
 print_summary() {
   local line
-  printf '\n%bDOTFILES · bootstrap summary%b\n%s\n' "$bold" "$reset" "$rule"
+  printf '\n%bmac-setup · bootstrap summary%b\n%s\n' "$bold" "$reset" "$rule"
   if [[ "${#SUMMARY[@]}" -gt 0 ]]; then
     for line in "${SUMMARY[@]}"; do
       printf '  %s\n' "$line"
@@ -455,7 +455,7 @@ print_summary() {
 
 main() {
   require_macos
-  printf '\n%bDOTFILES · macOS bootstrap%b\n%s\n' "$bold" "$reset" "$rule"
+  printf '\n%bmac-setup · macOS bootstrap%b\n%s\n' "$bold" "$reset" "$rule"
   install_xcode_clt
   install_homebrew
   load_brew_shellenv
