@@ -104,6 +104,20 @@ install_homebrew() {
   record "Homebrew      installed"
 }
 
+trust_brewfile_taps() {
+  local brewfile="$1"
+  # Homebrew refuses formulae from third-party taps until they are trusted.
+  # Trust only the taps the given Brewfile names.
+  local tap taps=()
+  while IFS= read -r tap; do
+    taps+=("$tap")
+  done < <(sed -nE 's/^tap "([^"]+)".*/\1/p' "$brewfile")
+  if [[ "${#taps[@]}" -gt 0 ]] && brew trust --help >/dev/null 2>&1; then
+    info "Trusting taps from $(basename "$brewfile"): ${taps[*]}"
+    brew trust --tap "${taps[@]}"
+  fi
+}
+
 install_brew_bundle() {
   step "Brewfile"
   if ! brew bundle --help >/dev/null 2>&1; then
@@ -111,20 +125,8 @@ install_brew_bundle() {
     brew tap homebrew/bundle
   fi
 
-  # Homebrew refuses formulae from third-party taps until they are trusted.
-  # Trust only the taps the Brewfile names.
-  local tap taps=()
-  while IFS= read -r tap; do
-    taps+=("$tap")
-  done < <(sed -nE 's/^tap "([^"]+)".*/\1/p' "${REPO_DIR}/Brewfile")
-  if [[ "${#taps[@]}" -gt 0 ]] && brew trust --help >/dev/null 2>&1; then
-    info "Trusting Brewfile taps: ${taps[*]}"
-    brew trust --tap "${taps[@]}"
-  fi
+  trust_brewfile_taps "${REPO_DIR}/Brewfile"
 
-  if ! mas account >/dev/null 2>&1 && command -v mas >/dev/null 2>&1; then
-    warn "If App Store installs (Xcode) fail, sign in to the App Store and re-run."
-  fi
   info "Applying ${REPO_DIR}/Brewfile"
   brew bundle --file="${REPO_DIR}/Brewfile"
   ok "Brew bundle finished"
@@ -209,31 +211,8 @@ setup_node() {
 
 # Node versions pinned by project .nvmrc files. LTS stays the default.
 readonly NODE_VERSIONS_PINNED=(24.22.3)
-# Ruby: the global default, plus versions pinned by projects' .ruby-version.
-readonly RUBY_VERSION_GLOBAL="3.3.7"
-readonly RUBY_VERSIONS=(3.3.7 4.0.9)
 # Global npm CLIs installed into the fnm LTS Node.
 readonly NPM_GLOBALS=(vercel surge)
-
-setup_ruby() {
-  step "Ruby"
-  if ! command -v rbenv >/dev/null 2>&1; then
-    warn "rbenv not found; skipping Ruby. It comes from the Brewfile."
-    record "Ruby          skipped (no rbenv)"
-    return 0
-  fi
-  local version
-  for version in "${RUBY_VERSIONS[@]}"; do
-    if grep -qx "$version" < <(rbenv versions --bare); then
-      ok "Ruby ${version} already installed"
-    else
-      info "Installing Ruby ${version} (takes a few minutes)"
-      rbenv install --skip-existing "$version"
-    fi
-  done
-  rbenv global "$RUBY_VERSION_GLOBAL"
-  record "Ruby          ${RUBY_VERSIONS[*]} via rbenv (global ${RUBY_VERSION_GLOBAL})"
-}
 
 # Android SDK packages the React Native projects build against. Installed into
 # the same root Android Studio uses, so both share one SDK.
@@ -323,6 +302,50 @@ ensure_formula() {
   fi
   ok "${formula} installed"
   record "${formula}    installed"
+}
+
+ensure_cursor_cli() {
+  step "Cursor CLI"
+  local cursor_path
+  if cursor_path="$(command -v cursor 2>/dev/null)" && [[ -x "$cursor_path" ]]; then
+    ok "cursor CLI ready (${cursor_path})"
+    record "cursor CLI    ready (${cursor_path})"
+    return 0
+  fi
+
+  # grok-build-app installs "Grok Build.app" and normally links its bundled
+  # `code` launcher to $HOMEBREW_PREFIX/bin/cursor; Cursor.app is checked as a
+  # fallback for pre-existing standalone installs.
+  local candidate app_bin=""
+  for candidate in \
+    "/Applications/Grok Build.app/Contents/Resources/app/bin/code" \
+    "/Applications/Grok Build.app/Contents/Resources/app/bin/cursor" \
+    "/Applications/Cursor.app/Contents/Resources/app/bin/cursor" \
+    "/Applications/Cursor.app/Contents/Resources/app/bin/code"; do
+    if [[ -x "$candidate" ]]; then
+      app_bin="$candidate"
+      break
+    fi
+  done
+
+  if [[ -n "$app_bin" ]]; then
+    local brew_prefix target_dir target_bin
+    brew_prefix="$(brew --prefix)"
+    target_dir="${brew_prefix}/bin"
+    if [[ ! -w "$target_dir" ]]; then
+      target_dir="${HOME}/.local/bin"
+      mkdir -p "$target_dir"
+    fi
+    target_bin="${target_dir}/cursor"
+    ln -sf "$app_bin" "$target_bin"
+    ok "Linked ${target_bin} -> ${app_bin}"
+    record "cursor CLI    linked (${target_bin})"
+    return 0
+  fi
+
+  warn "'cursor' shell command is not on PATH yet."
+  warn "Open Grok Build / Cursor and run 'Shell Command: Install '\''cursor'\'' command in PATH' from the Command Palette (Cmd+Shift+P)."
+  record "cursor CLI    needs linking (run 'Install cursor command in PATH' in Grok Build / Cursor)"
 }
 
 write_local_if_missing() {
@@ -428,6 +451,7 @@ link_dotfiles() {
   link_file "${REPO_DIR}/zsh/.zshrc" "${HOME}/.zshrc"
   link_file "${REPO_DIR}/git/.gitconfig" "${HOME}/.gitconfig"
 
+  # Grok Build (formerly Cursor) still reads user settings from Application Support/Cursor/User.
   local cursor_dir="${HOME}/Library/Application Support/Cursor/User"
   link_file "${REPO_DIR}/cursor/settings.json" "${cursor_dir}/settings.json"
   link_file "${REPO_DIR}/cursor/keybindings.json" "${cursor_dir}/keybindings.json"
@@ -438,6 +462,67 @@ link_dotfiles() {
   mkdir -p "${HOME}/.ssh"
   chmod 700 "${HOME}/.ssh"
   link_file "${REPO_DIR}/ssh/config" "${HOME}/.ssh/config"
+}
+
+install_mobile_bundle() {
+  local mobile_brewfile="${REPO_DIR}/Brewfile.mobile"
+  trust_brewfile_taps "$mobile_brewfile"
+
+  if command -v mas >/dev/null 2>&1 && ! mas account >/dev/null 2>&1; then
+    warn "If App Store installs (Xcode, RocketSim) fail, sign in to the App Store and re-run with INSTALL_MOBILE=true ./bootstrap.sh."
+  fi
+
+  info "Applying ${mobile_brewfile}"
+  brew bundle --file="${mobile_brewfile}"
+  ok "Mobile brew bundle finished"
+  record "Mobile bundle applied"
+
+  ensure_formula watchman watchman
+  ensure_formula cocoapods pod
+  setup_android_sdk
+}
+
+maybe_install_mobile() {
+  step "Mobile development (optional)"
+  local choice="${INSTALL_MOBILE:-}"
+  local install_mobile="false"
+
+  if [[ -n "$choice" ]]; then
+    case "$choice" in
+      true)
+        info "INSTALL_MOBILE=true; installing iOS and Android components."
+        install_mobile="true"
+        ;;
+      false)
+        info "INSTALL_MOBILE=false; skipping iOS and Android components."
+        install_mobile="false"
+        ;;
+      *)
+        die "Invalid INSTALL_MOBILE='${choice}'. Expected 'true' or 'false'."
+        ;;
+    esac
+  elif [[ -t 0 ]]; then
+    local answer=""
+    printf 'Would you like to install components for iOS and Android development? This will take ~25 GB of additional storage on this machine. [y/N] '
+    read -r answer || true
+    case "$answer" in
+      [yY] | [yY][eE][sS])
+        install_mobile="true"
+        ;;
+      *)
+        install_mobile="false"
+        ;;
+    esac
+  else
+    info "Non-interactive shell and INSTALL_MOBILE is unset; skipping mobile components."
+  fi
+
+  if [[ "$install_mobile" == "true" ]]; then
+    install_mobile_bundle
+  else
+    ok "Skipped mobile toolchain (run INSTALL_MOBILE=true ./bootstrap.sh later to add it)"
+    record "Mobile bundle skipped"
+  fi
 }
 
 print_summary() {
@@ -460,17 +545,14 @@ main() {
   install_homebrew
   load_brew_shellenv
   install_brew_bundle
+  ensure_cursor_cli
   setup_node
-  step "Watchman and CocoaPods"
-  ensure_formula watchman watchman
-  ensure_formula cocoapods pod
-  setup_ruby
-  setup_android_sdk
   install_npm_globals
   configure_iterm2
   install_oh_my_zsh
   install_local_overrides
   link_dotfiles
+  maybe_install_mobile
   print_summary
 }
 

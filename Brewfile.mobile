@@ -1,0 +1,29 @@
+# Optional iOS, Android, and React Native toolchain (~25 GB with Xcode + Android SDK).
+# Applied interactively at the end of bootstrap.sh (or via INSTALL_MOBILE=true).
+
+# taps (bootstrap.sh trusts these; Homebrew refuses third-party tap formulae otherwise)
+tap "mobile-dev-inc/tap"
+
+# formulae
+brew "cocoapods"
+brew "fastlane"
+brew "gradle"
+brew "kotlin"
+brew "mobile-dev-inc/tap/maestro"
+brew "watchman"
+brew "xcbeautify"
+
+# casks
+cask "android-commandlinetools"
+cask "android-studio"
+cask "reactotron"
+cask "zulu@11"
+cask "zulu@17"
+
+# Mac App Store (needs App Store sign-in first)
+mas "Xcode", id: 497799835
+mas "RocketSim for Xcode Simulator", id: 1504940162
+
+# VS Code extensions
+vscode "msjsdiag.vscode-react-native"
+vscode "swiftlang.swift-vscode"
