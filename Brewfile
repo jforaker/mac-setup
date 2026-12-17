@@ -29,7 +29,7 @@ cask "muse-code"
 cask "postgres-app"
 cask "postico"
 cask "t3-code"
-cask "tailscale"
+cask "tailscale-app"
 cask "visual-studio-code"
 
 # VS Code extensions

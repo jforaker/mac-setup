@@ -16,6 +16,14 @@ readonly rule='─────────────────────�
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
 SUMMARY=()
+SUDO_KEEPALIVE_PID=""
+
+cleanup() {
+  if [[ -n "${SUDO_KEEPALIVE_PID}" ]]; then
+    kill "${SUDO_KEEPALIVE_PID}" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
 
 info() { printf '%b==>%b %s\n' "$cyan" "$reset" "$*"; }
 ok() { printf '%b ok%b %s\n' "$green" "$reset" "$*"; }
@@ -34,6 +42,33 @@ record() {
 require_macos() {
   if [[ "$(uname -s)" != "Darwin" ]]; then
     die "This bootstrap only supports macOS. It is the long-term machine setup for a new Mac."
+  fi
+}
+
+ensure_sudo() {
+  step "Administrator access"
+  if sudo -n -v 2>/dev/null; then
+    ok "sudo credentials already active"
+  elif [[ -t 0 ]]; then
+    info "Enter your macOS password once (needed for Homebrew and .pkg app installers)"
+    if ! sudo -v; then
+      die "Failed to obtain sudo access. Ensure this macOS user is an administrator, then re-run ./bootstrap.sh."
+    fi
+    ok "sudo credentials cached"
+  else
+    die "Administrator (sudo) access is required, and stdin is not a TTY to prompt for a password."
+  fi
+
+  # Keep the sudo timestamp warm until bootstrap.sh exits so long Brewfile
+  # downloads (.pkg casks like Tailscale, Docker Desktop, Zulu JDK) don't expire mid-run.
+  if [[ -z "${SUDO_KEEPALIVE_PID}" ]]; then
+    (
+      while kill -0 "$$" 2>/dev/null; do
+        sudo -n -v 2>/dev/null || exit 0
+        sleep 50
+      done
+    ) &
+    SUDO_KEEPALIVE_PID=$!
   fi
 }
 
@@ -86,11 +121,16 @@ install_homebrew() {
     return 0
   fi
 
+  # NONINTERACTIVE=1 skips the "Press RETURN" prompt, but also makes Homebrew call
+  # `sudo -n` (no password prompt), so sudo credentials must already be cached.
+  if ! sudo -n -v 2>/dev/null; then
+    sudo -v || die "sudo credentials are required to install Homebrew to /opt/homebrew."
+  fi
+
   info "Installing Homebrew"
   local installer status
   installer="$(mktemp)"
   curl -fsSL "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh" -o "$installer"
-  # NONINTERACTIVE skips the "press RETURN" prompt. sudo still asks for a password.
   set +e
   NONINTERACTIVE=1 /bin/bash "$installer"
   status=$?
@@ -542,6 +582,7 @@ main() {
   require_macos
   printf '\n%bmac-setup · macOS bootstrap%b\n%s\n' "$bold" "$reset" "$rule"
   install_xcode_clt
+  ensure_sudo
   install_homebrew
   load_brew_shellenv
   install_brew_bundle

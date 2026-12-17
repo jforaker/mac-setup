@@ -39,7 +39,7 @@ INSTALL_MOBILE=true ./bootstrap.sh    # Base + iOS/Android toolchain (~25 GB)
 1. **Core & Base Packages ([`Brewfile`](./Brewfile))**
    - Installs Xcode Command Line Tools and Homebrew (if missing).
    - Installs base CLIs (`fnm`, `fzf`, `gh`, `glab`, `go`, `httpie`, `jq`, `mas`, `mole`, `nano`, `python@3.11`, `ripgrep`, `cmake`, `espressif/eim/eim`).
-   - Installs desktop & AI coding apps (`grok-build-app` / Cursor, `visual-studio-code`, `claude-code`, `codex`, `antigravity-ide`, `antigravity-cli`, `t3-code`, `muse-code`, `iterm2`, `docker-desktop`, `postgres-app`, `postico`, `tailscale`).
+   - Installs desktop & AI coding apps (`grok-build-app` / Cursor, `visual-studio-code`, `claude-code`, `codex`, `antigravity-ide`, `antigravity-cli`, `t3-code`, `muse-code`, `iterm2`, `docker-desktop`, `postgres-app`, `postico`, `tailscale-app`).
    - Installs base VS Code extensions and verifies the `cursor` shell command is linked on `PATH`.
 2. **Node & Web Tooling**
    - Installs the latest LTS Node via `fnm` (as default), pinned project Node versions, Yarn 4 via Corepack, and global CLIs (`vercel`, `surge`).
