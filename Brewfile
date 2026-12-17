@@ -18,6 +18,7 @@ brew "python@3.11"
 brew "ripgrep"
 
 # casks
+cask "antigravity"
 cask "antigravity-cli"
 cask "antigravity-ide"
 cask "claude-code"
