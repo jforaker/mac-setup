@@ -194,6 +194,7 @@ setup_node() {
   if ! fnm default lts-latest; then
     fnm alias default lts-latest
   fi
+  fnm use lts-latest
   use_fnm_env
 
   if ! command -v node >/dev/null 2>&1; then
